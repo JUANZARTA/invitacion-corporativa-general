@@ -19,9 +19,60 @@
   />
 
   <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/animaciones.css" />
+  <link rel="stylesheet" href="css/escenas.css" />
+
+  <!-- Pantalla de apertura: se muestra solo con JS y sin "movimiento reducido".
+       Si GSAP/animaciones no arrancan en 4.5 s, el vigilante la quita y la invitación se ve normal.
+       (Si pones APERTURA=false en js/escenas.js, ese archivo la quita al cargar.) -->
+  <script>
+  (function (d) { try {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var r = d.documentElement; r.classList.add('intro-on');
+    setTimeout(function () { if (!window.__xvIntro) { r.classList.remove('intro-on'); window.__xvNoIntro = 1; } }, 4500);
+  } catch (e) {} })(document);
+  </script>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpolygon points='50,4 93,27 93,73 50,96 7,73 7,27' fill='none' stroke='%2300BCD4' stroke-width='6'/%3E%3Cpolygon points='50,22 75,36 75,64 50,78 25,64 25,36' fill='%2300BCD4' opacity='0.35'/%3E%3Ccircle cx='50' cy='50' r='10' fill='%2300BCD4'/%3E%3C/svg%3E">
 </head>
 <body>
+
+  <!-- Formas geométricas para el parallax (decorativas) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="i-hex" viewBox="0 0 64 64"><polygon vector-effect="non-scaling-stroke" points="32,4 56,18 56,46 32,60 8,46 8,18"/></symbol>
+    <symbol id="i-hex2" viewBox="0 0 64 64"><polygon vector-effect="non-scaling-stroke" points="32,4 56,18 56,46 32,60 8,46 8,18"/><polygon vector-effect="non-scaling-stroke" points="32,18 44,25 44,39 32,46 20,39 20,25"/></symbol>
+    <symbol id="i-ring" viewBox="0 0 64 64"><circle vector-effect="non-scaling-stroke" cx="32" cy="32" r="28"/><circle vector-effect="non-scaling-stroke" cx="32" cy="32" r="15"/></symbol>
+    <symbol id="i-diamond" viewBox="0 0 64 64"><polygon vector-effect="non-scaling-stroke" points="32,6 58,32 32,58 6,32"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 64 64"><path vector-effect="non-scaling-stroke" d="M32 8V56M8 32H56"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 64 64"><path fill="currentColor" stroke="none" d="M32 2C34 22 42 30 62 32 42 34 34 42 32 62 30 42 22 34 2 32 22 30 30 22 32 2Z"/></symbol>
+    <symbol id="i-dots" viewBox="0 0 64 64"><g fill="currentColor" stroke="none"><circle cx="10" cy="10" r="2.5"/><circle cx="32" cy="10" r="2.5"/><circle cx="54" cy="10" r="2.5"/><circle cx="10" cy="32" r="2.5"/><circle cx="32" cy="32" r="2.5"/><circle cx="54" cy="32" r="2.5"/><circle cx="10" cy="54" r="2.5"/><circle cx="32" cy="54" r="2.5"/><circle cx="54" cy="54" r="2.5"/></g></symbol>
+  </svg>
+
+  <!-- ══ APERTURA — sobre ejecutivo con sello (solo se ve con html.intro-on, que pone js/escenas.js; sin audio) ══ -->
+  <div id="intro" class="intro" role="dialog" aria-modal="true" aria-labelledby="intro-name">
+    <svg class="intro-geo" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><polygon points="100,6 181,53 181,147 100,194 19,147 19,53"/><polygon points="100,34 157,67 157,133 100,166 43,133 43,67"/><circle cx="100" cy="100" r="92"/></svg>
+    <div class="intro-body">
+      <p class="intro-pre">TechCorp Colombia</p>
+      <p class="intro-name" id="intro-name">Summit Tech <span>2026</span></p>
+      <p class="intro-type">Conferencia de Innovación Tecnológica</p>
+      <button type="button" class="intro-btn" id="intro-btn" disabled>
+        <span class="env" aria-hidden="true">
+          <svg class="env-svg env-back" viewBox="0 0 320 210" preserveAspectRatio="none" focusable="false"><rect x="1" y="1" width="318" height="208" rx="6"/></svg>
+          <span class="env-letter"><svg class="env-logo" viewBox="0 0 24 24" focusable="false"><polygon points="12,2 22,7 22,17 12,22 2,17 2,7"/><circle cx="12" cy="12" r="2.5"/></svg><span class="env-yr">2026</span></span>
+          <svg class="env-svg env-front" viewBox="0 0 320 210" preserveAspectRatio="none" focusable="false">
+            <path class="l" d="M1 8 160 118 1 202Z"/>
+            <path class="r" d="M319 8 160 118 319 202Z"/>
+            <path class="b" d="M1 202 160 108 319 202V202Q319 209 312 209H8Q1 209 1 202Z"/>
+          </svg>
+          <span class="env-flap">
+            <svg class="ff" viewBox="0 0 320 120" preserveAspectRatio="none" focusable="false"><path d="M1 8Q1 1 8 1H312Q319 1 319 8L160 118Z"/></svg>
+            <svg class="fb" viewBox="0 0 320 120" preserveAspectRatio="none" focusable="false"><path d="M1 8Q1 1 8 1H312Q319 1 319 8L160 118Z"/></svg>
+          </span>
+          <svg class="env-seal" viewBox="0 0 40 40" focusable="false"><circle cx="20" cy="20" r="18"/><polygon points="20,8 30,14 30,26 20,32 10,26 10,14"/><circle class="dot" cx="20" cy="20" r="3"/></svg>
+        </span>
+        <span class="intro-tap">Abrir invitación</span>
+      </button>
+    </div>
+  </div>
 
   <!-- ══ NAVBAR ══ -->
   <nav id="navbar" role="navigation" aria-label="Menú principal">
@@ -656,6 +707,11 @@
   </a>
 
   <script src="js/main.js"></script>
+  <!-- Animaciones al scroll: si el CDN falla, la invitación se ve completa sin animar -->
+  <script defer src="js/escenas.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" integrity="sha384-g4NTh/Iv5PPU4xPyhEWqPcwtNXOvdaDI8LLnyYfyNZOjKJeYQyjzQ9X5275eBjpt" crossorigin="anonymous"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" integrity="sha384-Z3REaz79l2IaAZqJsSABtTbhjgOUYyV3p90XNnAPCSHg3EMTz1fouunq9WZRtj3d" crossorigin="anonymous"></script>
+  <script defer src="js/animaciones.js"></script>
   <script>
 (function(){
   const btn = document.getElementById('btn-share');

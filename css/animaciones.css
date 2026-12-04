@@ -1,0 +1,64 @@
+/* ============================================================
+   ANIMACIONES AL HACER SCROLL (GSAP + ScrollTrigger)
+   Todo cuelga de html.anim-on: la clase la agrega js/animaciones.js
+   solo si GSAP cargó y el usuario no pidió movimiento reducido.
+   Sin esa clase, la invitación se ve y funciona como siempre.
+   Solo variables de styles.css (:root), sin colores nuevos.
+   ============================================================ */
+
+/* Apaga el sistema anterior (.reveal por CSS y entrada del hero por keyframes);
+   ahora lo anima GSAP. Si GSAP falla, el script quita la clase y vuelve todo. */
+.anim-on .reveal,
+.anim-on .reveal.visible { opacity: 1; transform: none; animation: none !important; }
+.anim-on .hero-badge,
+.anim-on .hero-company,
+.anim-on .hero-title,
+.anim-on .hero-type,
+.anim-on .hero-meta,
+.anim-on .hero-ctas { opacity: 1; animation: none; }
+.anim-on .hero-title { position: relative; }
+.hero-title:focus { outline: none; }
+
+/* Titular letra por letra */
+.sp-word { display: inline-block; white-space: nowrap; }
+.sp-char { display: inline-block; }
+
+/* Barrido de luz fino que cruza el titular */
+.hero-glint {
+  position: absolute;
+  left: 0; top: -4%;
+  width: 2px; height: 108%;
+  background: linear-gradient(180deg, transparent, var(--clr-cyan-bright), transparent);
+  box-shadow: 0 0 14px 2px rgba(var(--cyan-rgb), .55);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Línea del QR: barrido de escaneo (una vez) */
+.anim-on .qr-image-wrap { position: relative; }
+.qr-scan {
+  position: absolute;
+  left: 0; right: 0; top: 0;
+  height: 2px;
+  background: var(--clr-cyan);
+  box-shadow: 0 0 12px rgba(var(--cyan-rgb), .7);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Pulso suave del botón de confirmar (solo transform/opacity en un anillo) */
+.anim-on #registro .btn-cyan { position: relative; }
+.anim-on #registro .btn-cyan.is-pulsing::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 2px solid var(--clr-cyan);
+  opacity: 0;
+  pointer-events: none;
+  animation: ringPulse 2.8s ease-out infinite;
+}
+@keyframes ringPulse {
+  0%   { opacity: .55; transform: scale(1); }
+  100% { opacity: 0;   transform: scale(1.08, 1.4); }
+}

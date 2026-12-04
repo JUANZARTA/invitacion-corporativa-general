@@ -1,0 +1,223 @@
+/* ============================================================
+   ESCENAS — apertura (sobre ejecutivo), escena fijada, parallax,
+   tablero de días, destellos y transiciones. Lo activa js/escenas.js
+   (+ animaciones.js). Solo variables de styles.css (:root), sin colores nuevos.
+   Todo lo que oculta o bloquea cuelga de html.intro-on / html.anim-on;
+   sin esas clases la invitación se ve y se mueve como siempre.
+   ============================================================ */
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* En celular el alto de 100vh incluye la barra de URL: con svh la portada cabe y se puede fijar */
+.anim-on #hero { min-height: 100vh; min-height: 100svh; }
+
+/* ---------- 1. APERTURA: sobre / tarjeta ejecutiva con sello ---------- */
+.intro { display: none; }
+html.intro-on, html.intro-on body { overflow: hidden; overscroll-behavior: none; }
+html.intro-on .intro { display: grid; }
+
+.intro {
+  --env-w: min(78vw, 340px, 48vh);
+  --env-w: min(78vw, 340px, 48svh);
+  position: fixed; inset: 0; z-index: 3000;
+  place-items: center;
+  overflow: hidden;
+  touch-action: none;
+  background:
+    radial-gradient(ellipse 80% 55% at 50% 22%, rgba(var(--clr-network-rgb), .35), transparent 70%),
+    linear-gradient(180deg, var(--bg-deep) 0%, var(--bg-alt) 100%);
+}
+.intro-geo {
+  position: absolute; left: 50%; top: 50%;
+  width: min(150vw, 900px); height: min(150vw, 900px);
+  margin: calc(min(150vw, 900px) / -2) 0 0 calc(min(150vw, 900px) / -2);
+  fill: none; stroke: rgba(var(--cyan-rgb), .14); stroke-width: 1;
+  pointer-events: none;
+  animation: geoSpin 80s linear infinite;
+}
+@keyframes geoSpin { to { transform: rotate(360deg); } }
+
+.intro-body {
+  position: relative; z-index: 2;
+  display: flex; flex-direction: column; align-items: center;
+  text-align: center;
+  padding: 1rem;
+}
+.intro-pre {
+  font-family: var(--ff); font-weight: 600;
+  font-size: .75rem; letter-spacing: .3em; text-transform: uppercase;
+  color: var(--clr-cyan);
+}
+.intro-name {
+  margin: .6rem 0 .5rem;
+  font-family: var(--ff); font-weight: 700;
+  font-size: clamp(2rem, 9vw, 3.2rem); line-height: 1.05; letter-spacing: -.03em;
+  color: var(--clr-white);
+}
+.intro-name span { color: var(--clr-cyan); }
+.intro-type {
+  max-width: 22rem;
+  font-family: var(--ff); font-weight: 400;
+  font-size: .85rem; letter-spacing: .06em;
+  color: rgba(var(--white-rgb), .55);
+}
+
+.intro-btn {
+  display: flex; flex-direction: column; align-items: center;
+  background: none; border: 0; padding: 0; margin: 0;
+  font: inherit; color: inherit; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.intro-btn:disabled { cursor: default; }
+.intro-btn:focus-visible { outline: none; }
+.intro.is-opening .intro-btn { pointer-events: none; }
+
+.env {
+  position: relative;
+  width: var(--env-w);
+  height: calc(var(--env-w) * .65625);
+  margin-top: calc(var(--env-w) * .24);
+  perspective: 900px;
+}
+.intro.is-ready:not(.is-opening) .env { animation: envFloat 3.6s ease-in-out infinite; }
+@keyframes envFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+
+.env-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
+.env-back { z-index: 1; filter: drop-shadow(0 14px 22px rgba(var(--shadow-rgb), .5)); }
+.env-back rect { fill: var(--clr-speaker-2); }
+.env-front { z-index: 3; stroke: rgba(var(--cyan-rgb), .55); stroke-width: 1.2; stroke-linejoin: round; }
+.env-front .l, .env-front .r { fill: var(--clr-blue); }
+.env-front .b { fill: var(--clr-speaker-2); }
+
+.env-letter {
+  position: absolute; z-index: 2;
+  left: 7%; right: 7%; top: 8%; bottom: 6%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .15rem;
+  background: var(--clr-platinum);
+  border: 1px solid var(--clr-cyan);
+  border-radius: 3px;
+}
+.env-logo { width: calc(var(--env-w) * .1); height: calc(var(--env-w) * .1); fill: none; stroke: var(--bg-deep); stroke-width: 1.5; }
+.env-logo circle { fill: var(--clr-cyan); stroke: none; }
+.env-yr { font-family: var(--ff); font-weight: 700; font-size: calc(var(--env-w) * .09); letter-spacing: .2em; line-height: 1; color: var(--bg-deep); }
+
+.env-flap {
+  position: absolute; z-index: 4;
+  left: 0; right: 0; top: 0; height: 57.14%;
+  transform-origin: 50% 0;
+  transform-style: preserve-3d;
+}
+.env-flap svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; backface-visibility: hidden; -webkit-backface-visibility: hidden; stroke-linejoin: round; stroke-width: 1.2; }
+.env-flap .ff path { fill: var(--clr-blue); stroke: rgba(var(--cyan-rgb), .55); }
+.env-flap .fb { transform: rotateY(180deg); }
+.env-flap .fb path { fill: var(--bg-alt); stroke: rgba(var(--cyan-rgb), .55); }
+
+.env-seal {
+  position: absolute; z-index: 5;
+  width: calc(var(--env-w) * .2); height: calc(var(--env-w) * .2);
+  left: calc(50% - var(--env-w) * .1);
+  top: calc(var(--env-w) * .275);
+  overflow: visible;
+  filter: drop-shadow(0 3px 5px rgba(var(--shadow-rgb), .45));
+}
+.env-seal circle { fill: var(--clr-cyan); stroke: var(--clr-cyan-bright); stroke-width: 1.2; }
+.env-seal polygon { fill: none; stroke: var(--bg-deep); stroke-width: 1.8; stroke-linejoin: round; }
+.env-seal .dot { fill: var(--bg-deep); stroke: none; }
+
+.intro-tap {
+  margin-top: 1.6rem;
+  font-family: var(--ff); font-weight: 500; font-size: .72rem;
+  letter-spacing: .28em; text-transform: uppercase;
+  color: var(--clr-cyan);
+  opacity: .35;
+  transition: opacity .6s var(--ease);
+}
+.intro.is-ready .intro-tap { opacity: 1; }
+.intro.is-ready:not(.is-opening) .intro-tap { animation: introTap 2.2s ease-in-out infinite; }
+@keyframes introTap { 0%, 100% { opacity: 1; } 50% { opacity: .5; } }
+
+@media (max-height: 520px) {
+  .intro { --env-w: min(40vw, 260px, 44vh); --env-w: min(40vw, 260px, 44svh); }
+  .intro-pre, .intro-type { display: none; }
+  .intro-name { font-size: 1.8rem; margin: 0; }
+  .intro-tap { margin-top: .8rem; }
+}
+
+/* ---------- 2. ESCENA FIJADA (portada) ---------- */
+.scene-veil {
+  position: absolute; inset: 0; z-index: 0; opacity: 0; pointer-events: none;
+  background:
+    radial-gradient(ellipse 90% 55% at 50% 26%, rgba(var(--clr-network-rgb), .4), transparent 72%),
+    linear-gradient(180deg, var(--bg-deep), var(--bg-alt));
+}
+.scene {
+  position: absolute; left: 0; right: 0; z-index: 3;
+  display: flex; flex-direction: column; overflow: hidden;
+  padding: 0 1.4rem; pointer-events: none;
+  text-align: center; color: var(--clr-white);
+}
+.scene-in { margin: auto 0; display: flex; flex-direction: column; align-items: center; gap: .6rem; }
+.scene-kick { font-size: .78rem; font-weight: 600; letter-spacing: .28em; text-transform: uppercase; color: var(--clr-cyan); }
+.scene-quote {
+  max-width: 34rem;
+  font-weight: 300;
+  font-size: clamp(1rem, 3.6vw, 1.4rem); line-height: 1.6; color: rgba(var(--white-rgb), .85);
+}
+.scene-orn { display: flex; align-items: center; gap: .7rem; line-height: 1; }
+.scene-orn::before, .scene-orn::after { content: ''; width: 44px; height: 1px; background: var(--clr-cyan); opacity: .7; }
+.scene-orn i { width: 8px; height: 8px; border: 1px solid var(--clr-cyan); transform: rotate(45deg); }
+.scene-date { font-weight: 600; font-size: clamp(1rem, 3.8vw, 1.35rem); letter-spacing: .06em; color: var(--clr-white); }
+.scene-time { font-weight: 700; font-size: clamp(1.5rem, 5.4vw, 2.1rem); letter-spacing: .1em; color: var(--clr-cyan); line-height: 1.2; }
+.scene-venue { font-weight: 500; font-size: clamp(1.1rem, 4.2vw, 1.55rem); color: var(--clr-white); line-height: 1.3; }
+.scene-on .hero-badge, .scene-on .hero-company, .scene-on .hero-type, .scene-on .hero-meta, .scene-on .hero-ctas { transition: none !important; }
+
+/* ---------- 3. PARALLAX: formas geométricas ---------- */
+.px-host { isolation: isolate; }
+.px-layer { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: -1; }
+.px-i { position: absolute; display: block; }
+.px-i svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.25; overflow: visible; }
+.px-c { color: var(--clr-cyan);      opacity: .3; }
+.px-b { color: var(--clr-blue);      opacity: .55; }
+.px-w { color: var(--clr-white);     opacity: .13; }
+.px-g { color: var(--clr-gold);      opacity: .4; }
+
+/* ---------- 4. TABLERO DE DÍAS (flip) ---------- */
+.fl-on { position: relative; display: inline-block; color: transparent; }
+.fl {
+  position: absolute; left: 0; top: 50%;
+  display: flex; gap: .06em;
+  font-size: 1.35em; line-height: 1; font-weight: 700; color: var(--clr-cyan);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.fl-d { position: relative; width: .72em; height: 1.2em; perspective: 120px; }
+.fl-h { position: absolute; left: 0; right: 0; height: 50%; overflow: hidden; background: var(--bg-alt); }
+.fl-t { top: 0; border-radius: .14em .14em 0 0; box-shadow: inset 0 -1px 0 var(--bg-deep); transform-origin: 50% 100%; }
+.fl-b { bottom: 0; border-radius: 0 0 .14em .14em; transform-origin: 50% 0; }
+.fl-h b { position: absolute; left: 0; right: 0; height: 200%; display: flex; align-items: center; justify-content: center; font-weight: 700; }
+.fl-t b { top: 0; }
+.fl-b b { bottom: 0; }
+.fl-ft, .fl-fb { visibility: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; z-index: 2; }
+.fl-d.go .fl-ft, .fl-d.go .fl-fb { visibility: visible; will-change: transform; }
+
+/* ---------- 5. DESTELLOS ---------- */
+.fx-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3200; }
+
+/* ---------- 6. TRANSICIONES ---------- */
+.tw { display: inline-block; }
+.ln-sep {
+  position: absolute; left: 0; right: 0; top: -20px; z-index: 2;
+  width: min(240px, 64vw); height: 40px; margin: 0 auto; pointer-events: none;
+}
+.ln-sep svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.ln-sep path, .ln-sep circle { fill: none; stroke: var(--clr-cyan); stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+.ln-sep circle { fill: var(--clr-cyan); fill-opacity: 0; }
+.gal-depth .gallery-item { translate: 0 calc(var(--gy, 0) * 1px); scale: var(--gs, 1); }
+
+@media (prefers-reduced-motion: reduce) {
+  .intro, .px-layer, .ln-sep, .scene, .scene-veil, .fx-canvas { display: none !important; }
+  html.intro-on, html.intro-on body { overflow: visible; }
+}
